@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>系统维护工作台 · 杏林大健康</title>
+  <link rel="stylesheet" href="/consult/assets/consult.css?v=14">
+  <link rel="stylesheet" href="/consult/assets/workbench.css?v=1">
+  <link rel="stylesheet" href="/consult/assets/maintenance.css?v=3">
+  <script defer src="/consult/assets/access.js?v=6"></script>
+  <script type="module" src="/consult/assets/maintenance.js?v=7"></script>
+  <script type="module" src="/consult/assets/operations.js?v=4"></script>
+</head>
+<body class="workbench-page maintenance-page">
+  <a class="skip-link" href="#workspace-title">跳到工作区</a>
+  <div class="workbench-layout">
+    <aside class="workbench-sidebar">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">杏</span>
+        <div><strong>杏林大健康</strong><span>系统维护</span></div>
+      </header>
+      <nav class="operations-nav" aria-label="系统维护栏目" data-default-module="#overview">
+        <div class="maintenance-nav-group">
+          <p id="runtime-nav-title">运行维护</p>
+          <ul aria-labelledby="runtime-nav-title">
+            <li><a href="#overview" aria-current="location">运行概览</a></li>
+            <li><a href="#answer-feedback">答复反馈</a></li>
+            <li><a href="#logs">应用日志</a></li>
+            <li><a href="#history">操作记录</a></li>
+          </ul>
+        </div>
+        <div class="maintenance-nav-group">
+          <p id="knowledge-nav-title">知识维护</p>
+          <ul aria-labelledby="knowledge-nav-title">
+            <li><a href="#analysis">资料分析</a></li>
+            <li><a href="#documents">文献与索引</a></li>
+            <li><a href="#faq">FAQ 审核发布</a></li>
+            <li><a href="#regression">检索回归</a></li>
+            <li><a href="#settings">咨询页设置</a></li>
+          </ul>
+        </div>
+      </nav>
+      <form class="workbench-logout" action="/auth/logout" method="post"><button class="button" type="submit">退出登录</button></form>
+    </aside>
+    <main id="workspace-title" class="operations-content" aria-label="系统维护工作台" tabindex="-1">
+      <section id="overview" class="maintenance-overview" aria-labelledby="overview-title">
+        <h1 id="overview-title">运行概览</h1>
+        <div class="answer-title">
+          <h2 id="operations-title">依赖服务检查</h2>
+          <button id="refresh-status" class="button" type="button">刷新状态</button>
+        </div>
+        <p id="operations-feedback" role="status">正在读取服务状态…</p>
+        <ul id="dependency-status" class="dependency-status" hidden></ul>
+        <div class="maintenance-recent">
+          <div class="answer-title">
+            <h2 id="recent-jobs-title">近期维护任务</h2>
+            <button id="refresh-jobs" class="button" type="button">刷新任务</button>
+          </div>
+          <p id="recent-jobs-feedback" class="notification" role="status">正在读取维护任务…</p>
+          <table id="recent-jobs-table" aria-labelledby="recent-jobs-title" hidden>
+            <thead><tr><th scope="col">任务</th><th scope="col">结果</th><th scope="col">更新</th></tr></thead>
+            <tbody id="recent-jobs-list"></tbody>
+          </table>
+          <details id="job-results" class="section-divider" hidden>
+            <summary>查看任务详情</summary>
+            <div id="jobs-list" class="record-list"></div>
+          </details>
+        </div>
+      </section>
+      <section id="analysis" class="answer-card catalog" aria-labelledby="analysis-title" hidden>
+        <div class="answer-title">
+          <h1 id="analysis-title">资料分析</h1>
+          <button id="refresh-analysis" class="button" type="button">刷新分析</button>
+        </div>
+        <p id="analysis-summary" class="field-note" role="status">正在读取资料状态…</p>
+        <div class="settings-form">
+          <label for="maintenance-file">资料文件</label>
+          <select id="maintenance-file"></select>
+        </div>
+        <div id="analysis-detail" class="evidence-picker section-divider" hidden>
+          <dl id="document-stats" class="document-stats"></dl>
+          <p class="field-note">停用资料后，后续咨询检索将跳过该资料及其 FAQ。</p>
+          <button id="toggle-usage" class="button" type="button">停用此资料</button>
+          <p id="analysis-feedback" class="notification" role="status"></p>
+        </div>
+      </section>
+      <section id="documents" class="answer-card catalog" aria-labelledby="index-title" hidden>
+        <h1 id="index-title">文献与索引</h1>
+        <p id="index-document" class="field-note">请在<a href="#analysis">资料分析</a>中选择资料文件。</p>
+        <div class="action-group">
+          <button id="build-index" class="button button-primary" type="button">建立文献索引</button>
+          <button id="rebuild-bm25" class="button" type="button">独立重建 BM25</button>
+        </div>
+        <p id="maintenance-feedback" role="status" class="notification"></p>
+      </section>
+      <section id="faq" class="answer-card catalog" aria-labelledby="faq-title" hidden>
+        <div class="answer-title"><h1 id="faq-title">FAQ 审核发布</h1><button id="clear-draft" class="button" type="button">新建草稿</button></div>
+        <form id="faq-draft" class="settings-form">
+          <div class="evidence-picker">
+            <p id="faq-document" class="field-note">请在<a href="#analysis">资料分析</a>中选择资料文件。</p>
+            <div class="action-group evidence-actions">
+              <div><label for="faq-page">PDF 页码</label><input id="faq-page" type="number" value="1" min="1" required aria-describedby="faq-document"></div>
+              <button id="show-passages" class="button" type="button">读取本页原文</button>
+              <button id="generate-faq" class="button" type="button" aria-describedby="faq-model-note">用模型生成候选</button>
+            </div>
+            <p id="faq-model-note" class="field-note">生成候选会把所选 PDF 页的片段发送给已配置的模型。</p>
+            <div id="faq-passages" class="record-list"></div>
+          </div>
+          <label for="draft-question">标准问题</label>
+          <input id="draft-question" required maxlength="150">
+          <label for="draft-answer">参考答复</label>
+          <textarea id="draft-answer" required rows="3" maxlength="450"></textarea>
+          <label for="draft-scope">适用范围</label>
+          <input id="draft-scope" required maxlength="150">
+          <div class="form-columns">
+            <div><label for="draft-aliases">同义问法（每行一条）</label><textarea id="draft-aliases" rows="2"></textarea></div>
+            <div><label for="draft-keywords">关键词（每行一条）</label><textarea id="draft-keywords" rows="2"></textarea></div>
+          </div>
+          <label for="draft-quote">逐字引文（先选择原文片段，再按需截取）</label>
+          <textarea id="draft-quote" required rows="3" maxlength="450"></textarea>
+          <button class="button button-primary" type="submit">保存待审核草稿</button>
+        </form>
+        <p id="faq-feedback" role="status" class="notification"></p>
+        <div class="section-divider">
+          <div class="answer-title"><h2>已保存的 FAQ</h2><button id="refresh-faq" class="button" type="button">刷新 FAQ</button></div>
+          <p id="faq-list-state" class="field-note" role="status">正在读取 FAQ…</p>
+          <div id="faq-list" class="record-list"></div>
+        </div>
+      </section>
+      <section id="regression" class="answer-card catalog" aria-labelledby="regression-title" hidden>
+        <div class="answer-title"><h1 id="regression-title">检索回归</h1><button id="regression-run" class="button" type="button">运行固定题集</button></div>
+        <p class="field-note">对比向量、BM25、融合和最终重排的前三条命中。<a href="#overview">在运行概览查看结果</a></p>
+        <p id="regression-feedback" role="status" class="notification"></p>
+      </section>
+      <section id="settings" class="answer-card catalog" aria-labelledby="settings-title" hidden>
+        <h1 id="settings-title">咨询页设置</h1>
+        <form id="business-settings" class="settings-form">
+          <label for="setting-notice">咨询页通知</label>
+          <textarea id="setting-notice" rows="2" maxlength="360"></textarea>
+          <div class="form-columns">
+            <div><label for="setting-health">亚健康示例问题（每行一条）</label><textarea id="setting-health" rows="4"></textarea></div>
+            <div><label for="setting-products">保健品示例问题（每行一条）</label><textarea id="setting-products" rows="4"></textarea></div>
+          </div>
+          <button type="submit" class="button button-primary">保存设置</button>
+          <p id="settings-feedback" class="notification" role="status"></p>
+        </form>
+      </section>
+      <section id="history" class="answer-card catalog" aria-labelledby="history-title" hidden>
+        <div class="answer-title"><h1 id="history-title">操作记录</h1><button id="refresh-history" class="button" type="button">刷新记录</button></div>
+        <p id="history-feedback" class="notification" role="status"></p>
+        <div id="history-list" class="record-list"></div>
+      </section>
+      <section id="answer-feedback" class="answer-card catalog" aria-labelledby="answer-feedback-title" hidden>
+        <div class="answer-title"><h1 id="answer-feedback-title">答复反馈</h1><button id="refresh-answer-feedback" class="button" type="button">刷新反馈</button></div>
+        <p id="answer-feedback-status" class="notification" role="status"></p>
+        <div id="answer-feedback-list" class="record-list"></div>
+        <button id="older-answer-feedback" class="button" type="button" hidden>查看更早反馈</button>
+      </section>
+      <section id="logs" class="answer-card catalog" aria-labelledby="logs-title" hidden>
+        <div class="answer-title">
+          <h1 id="logs-title">应用日志</h1>
+          <button id="refresh-logs" class="button" type="button">刷新日志</button>
+        </div>
+        <p class="field-note">当前进程各保留最近 200 条咨询追踪和应用告警或错误。可按追踪编号、工具或模块筛选。</p>
+        <div class="form-columns">
+          <div><label for="log-search">筛选日志</label><input id="log-search" type="search" placeholder="如 route_correction 或 DeepSeek"></div>
+          <div><label for="log-level">日志级别</label><select id="log-level"><option value="">全部</option><option value="INFO">咨询追踪</option><option value="WARNING">告警</option><option value="ERROR">错误</option></select></div>
+        </div>
+        <p id="logs-feedback" class="notification" role="status">正在读取日志…</p>
+        <ul id="log-list" class="log-list"></ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

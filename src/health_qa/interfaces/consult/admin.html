@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>系统管理工作台 · 杏林大健康</title>
+  <link rel="stylesheet" href="/consult/assets/consult.css?v=14">
+  <link rel="stylesheet" href="/consult/assets/workbench.css?v=1">
+  <link rel="stylesheet" href="/consult/assets/graph-management.css?v=5">
+  <script defer src="/consult/assets/access.js?v=7"></script>
+  <script type="module" src="/consult/assets/catalog.js?v=6"></script>
+  <script type="module" src="/consult/assets/graph-management.js?v=5"></script>
+</head>
+<body class="workbench-page admin-page">
+  <a class="skip-link" href="#workspace-title">跳到工作区</a>
+  <div class="workbench-layout">
+    <aside class="workbench-sidebar">
+      <header class="brand">
+        <span class="brand-mark" aria-hidden="true">杏</span>
+        <div><strong>杏林大健康</strong><span>系统管理</span></div>
+      </header>
+      <nav class="operations-nav admin-nav" aria-label="系统管理栏目" data-default-module="#catalog">
+        <details open>
+          <summary>资料管理</summary>
+          <div class="admin-nav-links">
+            <a href="#catalog">资料查询</a>
+            <a href="#upload">上传资料</a>
+          </div>
+        </details>
+        <details>
+          <summary>FAQ 管理</summary>
+          <div class="admin-nav-links">
+            <a href="#faq-library">查看 FAQ</a>
+            <a href="#faq">新增 FAQ</a>
+          </div>
+        </details>
+        <details>
+          <summary>知识图谱</summary>
+          <div class="admin-nav-links">
+            <a href="#graph">疾病</a>
+            <a href="#graph/Symptom" data-module="#graph">症状</a>
+            <a href="#graph/Drug" data-module="#graph">药品</a>
+            <a href="#graph/Food" data-module="#graph">食物</a>
+            <a href="#graph/Check" data-module="#graph">检查项目</a>
+            <a href="#graph/Department" data-module="#graph">科室</a>
+            <a href="#graph/Producer" data-module="#graph">生产厂商</a>
+          </div>
+        </details>
+      </nav>
+      <form class="workbench-logout" action="/auth/logout" method="post"><button class="button" type="submit">退出登录</button></form>
+    </aside>
+    <main class="operations-content">
+      <div class="heading"><h1 id="workspace-title" tabindex="-1">系统管理工作台</h1><p>管理咨询资料和知识图谱，提交入库任务与 FAQ 草稿。</p></div>
+      <section id="catalog" class="answer-card catalog" aria-labelledby="catalog-title" hidden>
+        <div class="answer-title">
+          <h2 id="catalog-title">资料查询</h2>
+          <button id="refresh-catalog" class="button catalog-control" type="button">刷新目录</button>
+        </div>
+        <form id="catalog-query">
+          <label for="catalog-search">查找资料</label>
+          <div class="admin-query-row">
+            <input id="catalog-search" class="catalog-control" type="search" placeholder="名称、分类或来源">
+            <button class="button button-primary catalog-control" type="submit">查询</button>
+          </div>
+        </form>
+        <p id="catalog-feedback" class="notification" role="status">输入关键词后查询，留空可查看全部资料。</p>
+        <ul id="catalog-list" class="catalog-results" aria-label="资料查询结果" tabindex="0" hidden></ul>
+        <div id="catalog-pages" class="catalog-pager" role="group" aria-label="资料分页" hidden>
+          <button id="catalog-previous" class="button" type="button" aria-controls="catalog-list">上一页</button>
+          <span id="catalog-page-status" role="status"></span>
+          <button id="catalog-next" class="button" type="button" aria-controls="catalog-list">下一页</button>
+        </div>
+        <dialog id="catalog-detail" class="catalog admin-dialog" aria-labelledby="catalog-detail-title">
+          <div class="answer-title">
+            <h2 id="catalog-detail-title">资料详情</h2>
+            <button id="close-catalog-detail" class="button" type="button" autofocus>关闭</button>
+          </div>
+          <form id="catalog-edit">
+            <p class="field-note">文件名 <span id="catalog-filename"></span></p>
+            <div class="action-group">
+              <a id="view-pdf" class="button" target="_blank" rel="noopener">查看 PDF</a>
+              <a id="view-passage" class="button" href="#faq">查看原文片段</a>
+              <button id="submit-ingestion" class="button" type="button">提交入库任务</button>
+            </div>
+            <p id="ingestion-feedback" class="notification" role="status"></p>
+            <label for="catalog-name">资料名称</label>
+            <input id="catalog-name" name="title" maxlength="255" required>
+            <label for="catalog-category">分类</label>
+            <input id="catalog-category" name="category" maxlength="80" required>
+            <label for="catalog-source">资料来源</label>
+            <input id="catalog-source" name="source" maxlength="500">
+            <label for="catalog-enabled">咨询使用状态</label>
+            <select id="catalog-enabled" name="enabled">
+              <option value="true">启用</option>
+              <option value="false">停用</option>
+            </select>
+            <p class="field-note">停用后，新发起的检索将跳过该资料及其 FAQ。</p>
+            <button class="button button-primary" type="submit">保存变更</button>
+            <p id="catalog-save-feedback" class="notification" role="status"></p>
+          </form>
+        </dialog>
+      </section>
+      <section id="upload" class="answer-card catalog" aria-labelledby="upload-title" hidden>
+        <h2 id="upload-title">上传资料</h2>
+        <form id="pdf-upload" class="evidence-picker">
+          <label for="pdf-file">上传 PDF（最多 20 MB）</label>
+          <div class="action-group intake-upload">
+            <input type="file" id="pdf-file" class="catalog-control" accept=".pdf,application/pdf" required>
+            <button class="button catalog-control" type="submit">上传资料</button>
+          </div>
+          <p id="upload-feedback" class="notification" role="status"></p>
+        </form>
+      </section>
+      <section id="faq-library" class="answer-card catalog" aria-labelledby="faq-library-title" hidden>
+        <div class="answer-title">
+          <h2 id="faq-library-title">查看 FAQ</h2>
+          <button id="refresh-faq-library" class="button catalog-control" type="button">刷新 FAQ</button>
+        </div>
+        <label for="faq-search">查找 FAQ</label>
+        <input id="faq-search" class="catalog-control" type="search" placeholder="标准问题或资料名称">
+        <p id="faq-library-status" class="notification" role="status"></p>
+        <div id="faq-library-list" class="record-list"></div>
+      </section>
+      <section id="faq" class="answer-card catalog" aria-labelledby="faq-title" hidden>
+        <div class="answer-title"><h2 id="faq-title">新增 FAQ</h2><button id="clear-draft" class="button" type="button">清空表单</button></div>
+        <p class="field-note">新增条目保存到数据库，审核发布后可供咨询检索。</p>
+        <form id="faq-draft" class="settings-form">
+          <div class="evidence-picker">
+            <label for="faq-file">资料文件</label>
+            <select id="faq-file" required></select>
+            <div class="action-group evidence-actions">
+              <div><label for="faq-page">PDF 页码</label><input id="faq-page" type="number" value="1" min="1" required></div>
+              <button id="show-passages" class="button" type="button">读取本页原文</button>
+            </div>
+            <div id="faq-passages" class="record-list"></div>
+          </div>
+          <label for="draft-question">标准问题</label>
+          <input id="draft-question" required maxlength="150">
+          <label for="draft-answer">参考答复</label>
+          <textarea id="draft-answer" required rows="3" maxlength="450"></textarea>
+          <label for="draft-scope">适用范围</label>
+          <input id="draft-scope" required maxlength="150">
+          <div class="form-columns">
+            <div><label for="draft-aliases">同义问法（每行一条）</label><textarea id="draft-aliases" rows="2"></textarea></div>
+            <div><label for="draft-keywords">关键词（每行一条）</label><textarea id="draft-keywords" rows="2"></textarea></div>
+          </div>
+          <label for="draft-quote">逐字引文（先选择原文片段，再按需截取）</label>
+          <textarea id="draft-quote" required rows="3" maxlength="450"></textarea>
+          <button class="button button-primary" type="submit">保存待审核草稿</button>
+        </form>
+        <p id="faq-feedback" role="status" class="notification"></p>
+      </section>
+      <section id="graph" class="answer-card catalog" aria-labelledby="graph-title" hidden>
+        <div class="answer-title">
+          <h2 id="graph-title">知识图谱</h2>
+          <button id="graph-new-entity" class="button button-primary" type="button" disabled>新增实体</button>
+        </div>
+        <p id="graph-mode" class="field-note"></p>
+        <p id="graph-feedback" class="notification" role="status"></p>
+        <form id="graph-search">
+          <label for="graph-keyword">实体名称</label>
+          <div class="admin-query-row">
+            <input id="graph-keyword" class="catalog-control" type="search" maxlength="255" placeholder="输入全名或部分名称">
+            <button class="button button-primary catalog-control" type="submit" disabled>查询</button>
+          </div>
+        </form>
+        <p id="graph-list-status" class="notification" role="status">输入实体名称后查询，留空可查看此类实体。</p>
+        <ul id="graph-entities" class="catalog-results" aria-label="实体查询结果" tabindex="0" hidden></ul>
+        <div id="graph-entity-pages" class="catalog-pager" role="group" aria-label="实体分页" hidden></div>
+        <details id="graph-history" class="evidence-picker">
+          <summary>最近图谱操作（最多 30 条）</summary>
+          <ul id="graph-history-list" class="graph-records"></ul>
+        </details>
+        <dialog id="graph-entity-dialog" class="admin-dialog graph-detail-dialog" aria-labelledby="graph-entity-heading">
+          <div class="answer-title">
+            <h2 id="graph-entity-heading"></h2>
+            <button id="graph-close-entity" class="button catalog-control" type="button" autofocus>关闭</button>
+          </div>
+          <form id="graph-entity-form">
+            <label for="graph-name">名称</label>
+            <input id="graph-name" maxlength="255" required>
+            <div id="graph-fields"></div>
+            <details id="graph-extra-fields" hidden><summary>其他资料字段</summary><pre></pre></details>
+            <div id="graph-entity-actions" class="action-group" hidden>
+              <button class="button button-primary" type="submit">保存实体</button>
+              <button id="graph-delete-entity" class="button graph-remove" type="button">删除实体</button>
+            </div>
+            <p id="graph-entity-feedback" class="notification" role="status"></p>
+          </form>
+          <section id="graph-relations" class="evidence-picker" aria-labelledby="graph-relations-title" hidden>
+            <div class="answer-title">
+              <h3 id="graph-relations-title">实体关联</h3>
+              <button id="graph-new-relation" class="button" type="button" hidden>新增关系</button>
+            </div>
+            <div id="graph-relation-controls" class="graph-relation-controls" hidden>
+              <div>
+                <label for="graph-relation-filter">筛选关系类型</label>
+                <select id="graph-relation-filter"></select>
+              </div>
+              <div id="graph-batch-actions" class="action-group" hidden>
+                <label class="graph-checkbox"><input id="graph-select-page" type="checkbox">本页全选</label>
+                <button id="graph-delete-selected" class="button graph-remove" type="button" disabled>删除所选</button>
+              </div>
+            </div>
+            <p id="graph-relation-status" class="field-note" role="status"></p>
+            <p id="graph-relations-feedback" class="notification" role="status"></p>
+            <ul id="graph-relation-list" class="graph-records"></ul>
+            <div id="graph-relation-pages" class="catalog-pager" role="group" aria-label="关系分页" hidden></div>
+          </section>
+        </dialog>
+        <dialog id="graph-relation-dialog" class="graph-relation-dialog" aria-labelledby="graph-relation-heading">
+          <form id="graph-relation-form" class="catalog">
+            <h3 id="graph-relation-heading"></h3>
+            <label for="graph-relation-start">起点实体</label>
+            <input id="graph-relation-start" readonly>
+            <label for="graph-relation-kind">关系类型</label>
+            <select id="graph-relation-kind" required></select>
+            <label for="graph-target-query">搜索目标实体</label>
+            <div class="graph-search-row">
+              <input id="graph-target-query" type="search" maxlength="255">
+              <button id="graph-target-search" class="button" type="button">查找目标</button>
+            </div>
+            <label for="graph-target">目标实体</label>
+            <select id="graph-target" required></select>
+            <label for="graph-relation-source">可核对的关系来源</label>
+            <input id="graph-relation-source" maxlength="500">
+            <p id="graph-relation-feedback" class="notification" role="status"></p>
+            <div class="action-group">
+              <button class="button button-primary" type="submit">保存关系</button>
+              <button id="graph-relation-cancel" class="button" type="button">取消</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog id="graph-delete-dialog" class="graph-relation-dialog" aria-labelledby="graph-delete-heading" aria-describedby="graph-delete-description">
+          <form id="graph-delete-form">
+            <h3 id="graph-delete-heading"></h3>
+            <p id="graph-delete-description">请核对以下对象。删除后无法撤回。</p>
+            <ul id="graph-delete-targets" class="graph-records"></ul>
+            <p id="graph-delete-feedback" class="notification" role="status"></p>
+            <div class="action-group">
+              <button id="graph-delete-cancel" class="button" type="button" autofocus>取消</button>
+              <button class="button graph-remove" type="submit">确认删除</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

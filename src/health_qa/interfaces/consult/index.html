@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>杏林智能助手 · 杏林大健康</title>
+  <link rel="stylesheet" href="/consult/assets/consult.css?v=9">
+  <link rel="stylesheet" href="/consult/assets/consult-workspace.css?v=8">
+  <script type="module" src="/consult/assets/consult.js?v=28"></script>
+</head>
+<body class="consult-page">
+  <a class="skip-link" href="#question">跳到咨询输入框</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">杏</span>
+        <div><strong>杏林大健康</strong><span>健康咨询</span></div>
+      </div>
+      <div class="workbench-actions">
+        <button type="button" id="new-session" class="button button-primary"><span aria-hidden="true">+</span> 新咨询</button>
+        <a class="button" href="/login">后台登录</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" aria-labelledby="sessions-title">
+      <details id="session-panel" class="session-panel" open>
+        <summary id="sessions-title"><span>咨询会话</span><span id="session-count" aria-hidden="true" hidden></span></summary>
+        <p id="session-list-status" class="session-list-status" role="status">正在加载会话…</p>
+        <ul id="session-list" class="session-list"></ul>
+      </details>
+    </aside>
+
+    <section class="consultation" aria-labelledby="consult-title">
+      <div class="consultation-heading"><h1 id="consult-title">杏林智能助手</h1><span id="current-session-title" hidden></span></div>
+      <div class="chat-frame">
+        <div id="chat-scroll" class="chat-scroll" role="region" aria-label="聊天记录" tabindex="0">
+          <p id="business-notice" class="business-notice" hidden></p>
+
+          <section id="starter" class="starter" aria-labelledby="starter-title">
+            <h2 id="starter-title">你想查询什么健康资料？</h2>
+            <p>直接输入问题，或选择一个示例开始。</p>
+            <div id="examples" class="examples"></div>
+          </section>
+          <div id="conversation" class="conversation" role="log" aria-label="当前咨询记录"></div>
+        </div>
+        <button type="button" id="jump-latest" class="button jump-latest" hidden><span aria-hidden="true">↓</span> 最新消息</button>
+      </div>
+
+      <div class="composer-dock">
+        <p id="notification" class="notification" role="status"></p>
+        <form id="composer" class="composer">
+          <label for="question" class="visually-hidden">咨询问题</label>
+          <textarea id="question" rows="1" maxlength="300" placeholder="输入问题，或继续追问" aria-describedby="composer-keys count" required></textarea>
+          <div class="composer-actions">
+            <span id="composer-keys">Enter 发送 <span aria-hidden="true">·</span> Shift + Enter 换行</span>
+            <span id="count" aria-live="off">0 / 300</span>
+            <button type="submit" id="submit" class="button button-primary" disabled>发送<span aria-hidden="true">↑</span></button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="feedback-dialog" class="session-title-dialog" aria-labelledby="feedback-heading">
+    <form id="feedback-form">
+      <h2 id="feedback-heading">反馈答案不准确</h2>
+      <p id="feedback-question"></p>
+      <label for="feedback-comment">反馈留言（选填）</label>
+      <textarea id="feedback-comment" rows="3" maxlength="1000" placeholder="哪部分不准确？" autofocus></textarea>
+      <p>将一并提交本轮问题与答复。</p>
+      <p id="feedback-error" role="alert" hidden></p>
+      <div class="session-title-actions">
+        <button type="button" id="feedback-cancel" class="button">取消</button>
+        <button type="submit" class="button button-primary">提交反馈</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="session-title-dialog" class="session-title-dialog" aria-labelledby="session-title-heading">
+    <form id="session-title-form">
+      <h2 id="session-title-heading">重命名会话</h2>
+      <label for="session-title-input">会话备注名</label>
+      <input type="text" id="session-title-input" maxlength="48" aria-describedby="session-title-hint" autofocus>
+      <p id="session-title-hint">留空可恢复自动标题。</p>
+      <p id="session-title-error" role="alert" hidden></p>
+      <div class="session-title-actions">
+        <button type="button" id="session-title-cancel" class="button">取消</button>
+        <button type="submit" id="session-title-save" class="button button-primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

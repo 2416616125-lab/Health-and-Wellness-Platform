@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内部登录 · 杏林大健康</title>
+  <link rel="stylesheet" href="/consult/assets/consult.css">
+  <script defer src="/consult/assets/access.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">杏</span>
+        <strong>杏林大健康</strong>
+      </div>
+      <a class="button" href="/">返回咨询助手</a>
+    </div>
+  </header>
+  <main class="login-workspace">
+    <div class="heading"><h1>内部工作台登录</h1></div>
+    <form id="login-form" class="composer login-form" action="/auth/login" method="post">
+      <label for="username">内部账号</label>
+      <input id="username" name="username" autocomplete="username" maxlength="64" required>
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+      <fieldset id="demo-accounts" class="demo-accounts" hidden>
+        <legend>本机测试账号</legend>
+        <div id="demo-account-buttons"></div>
+      </fieldset>
+      <button class="button button-primary" type="submit">登录</button>
+      <p id="login-feedback" class="notification" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

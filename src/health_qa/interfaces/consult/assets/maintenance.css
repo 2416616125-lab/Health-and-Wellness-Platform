@@ -1,0 +1,79 @@
+.maintenance-page {
+  --ready: #20654d;
+  --ready-soft: #e7f3ed;
+}
+
+.maintenance-nav-group p {
+  margin: 0 0 5px;
+  padding-inline: 10px;
+  color: var(--sidebar-muted);
+  font-size: .75rem;
+}
+
+.maintenance-nav-group ul { list-style: none; margin: 0; padding: 0; }
+
+.maintenance-page .operations-content > section { margin: 0; }
+.maintenance-page .operations-content > .maintenance-overview { padding: 0; }
+.maintenance-page .maintenance-overview h1 { margin-bottom: 24px; }
+.maintenance-page .maintenance-overview h2 { font-size: 1.05rem; font-weight: 650; }
+.maintenance-page #operations-feedback { color: var(--muted); font-size: .875rem; }
+
+.maintenance-page .dependency-status {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.maintenance-page .dependency-status li {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--paper);
+}
+.maintenance-page .dependency-status li > span:first-child { font-weight: 620; }
+.maintenance-page .status-pill[data-state="ready"] { background: var(--ready-soft); color: var(--ready); }
+.maintenance-page :is(.dependency-status, .maintenance-recent) .status-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.maintenance-page :is(.dependency-status, .maintenance-recent) .status-pill::before {
+  content: "";
+  flex: 0 0 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  align-self: center;
+}
+
+.maintenance-recent { margin-top: 26px; }
+.maintenance-recent table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  background: var(--paper);
+}
+.maintenance-recent :is(th, td) {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  font-size: 12px;
+}
+.maintenance-recent th { background: var(--canvas); color: var(--muted); font-weight: 500; }
+.maintenance-recent td:first-child { font-weight: 500; }
+.maintenance-recent time { font-variant-numeric: tabular-nums; }
+.maintenance-recent time span { white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .maintenance-nav-group ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .maintenance-page .dependency-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

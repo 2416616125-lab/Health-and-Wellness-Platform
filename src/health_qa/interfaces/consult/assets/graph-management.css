@@ -1,0 +1,44 @@
+.graph-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+#graph .graph-search-row input { margin: 0; }
+#graph .graph-search-row button { white-space: nowrap; }
+.graph-detail-dialog { width: min(50rem, calc(100% - 32px)); }
+#graph-history, #graph-relations { margin-block-start: 14px; }
+#graph-entity-form pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#graph-fields { margin-block: 12px; }
+.graph-field { border-top: 1px solid var(--line); }
+.graph-field:last-child { border-bottom: 1px solid var(--line); }
+.graph-field summary { min-height: 40px; padding: 9px 4px; font-size: .875rem; font-weight: 600; }
+.graph-field[open] summary, .graph-field summary:hover { color: var(--accent); }
+#graph .graph-field textarea { min-height: 9rem; margin: 0 0 10px; }
+#graph .graph-remove { color: var(--danger); }
+#graph .graph-remove:hover { background: var(--danger-soft); }
+.graph-records { list-style: none; padding: 0; margin: 8px 0 0; }
+.graph-records li { padding: 8px 0; overflow-wrap: anywhere; }
+.graph-records li + li { border-top: 1px solid var(--line); }
+.graph-relation-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px; }
+.graph-relation-controls select { min-width: min(13rem, 100%); }
+#graph .graph-checkbox { display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 44px; }
+#graph input[type="checkbox"] { inline-size: 18px; block-size: 18px; min-height: 0; margin: 0 4px; accent-color: var(--accent); }
+.graph-relation-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.graph-relation-row .graph-relation-select { display: grid; place-items: center; inline-size: 44px; min-height: 44px; margin: 0; }
+.graph-relation-row .graph-relation-info { flex: 1 1 14rem; min-width: 0; font-size: .875rem; }
+.graph-relation-row .graph-relation-info strong { font-weight: 600; }
+.graph-relation-row small { display: block; color: var(--muted); }
+#graph-delete-targets { max-height: 14rem; overflow-y: auto; }
+#graph-delete-form .graph-remove { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+#graph-delete-form .graph-remove:hover { filter: brightness(.92); }
+.graph-relation-dialog {
+  width: min(32rem, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.graph-relation-dialog::backdrop { background: rgb(24 46 42 / 38%); }
+.graph-relation-dialog .action-group { justify-content: end; margin-top: 14px; }
+#graph [data-error] { color: var(--danger); }
+@media (max-width: 540px) {
+  .graph-search-row .button { padding-inline: 9px; }
+}

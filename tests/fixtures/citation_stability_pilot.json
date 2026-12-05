@@ -1,0 +1,116 @@
+[
+  {
+    "id": "pilot_method_sleep_reference",
+    "category": "文献方法",
+    "steps": [
+      {
+        "question": "高血压患者的睡眠质量是怎样评估的？",
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["问卷"],
+        "evidence_phrases": ["横断面问卷调查"],
+        "required_points": ["指出这项中国 H 型高血压研究采用横断面问卷调查。", "如现有片段不能确认量表或评分规则，说明该限制。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_method_pfs",
+    "category": "文献方法",
+    "steps": [
+      {
+        "question": "中晚期肝癌 TACE 联合靶免治疗的肠道菌群研究，研究者如何分组比较预后？请给出原文使用的时间界限。",
+        "literature": ["肠道菌群和中晚期肝癌TACE联合靶免治疗预后相关性_NormalPdf.pdf", 1],
+        "keywords": ["6个月", "6 个月", "六个月"],
+        "evidence_phrases": ["根据无进展生存期（PFS）是否达到6个月，分为预后好组与预后差组"],
+        "required_points": ["说明按无进展生存期是否达到 6 个月划分预后好组与预后差组。", "将该阈值表述为论文分组定义。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_combined_method_reference",
+    "category": "图谱与文献组合",
+    "steps": [
+      {
+        "question": "高血压有哪些症状？另外，查文献：这项研究如何测量高血压患者的睡眠质量？",
+        "graph": ["高血压", "has_symptom"],
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["问卷"],
+        "evidence_phrases": ["横断面问卷调查"],
+        "required_points": ["列出图谱返回的高血压关联症状并引用图谱记录。", "另用文献引用说明横断面问卷调查。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_combined_sample_counts",
+    "category": "图谱与文献组合",
+    "steps": [
+      {
+        "question": "知识图谱列了哪些与高血压有关的症状？另请核对中国 H 型高血压睡眠研究，抽样人数和最终纳入分析人数各是多少？",
+        "graph": ["高血压", "has_symptom"],
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["2609", "2,609"],
+        "evidence_phrases": ["2609名", "2587人"],
+        "required_points": ["报告图谱返回的至少一个关联症状并引用图谱记录。", "另用文献引用区分抽样 2609 人和最终纳入分析 2587 人。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_dependent_overview_reference",
+    "category": "依赖查询",
+    "steps": [
+      {
+        "question": "先查头晕目眩对应哪些疾病？再查这些疾病与睡眠质量有关的研究",
+        "graph": ["头晕目眩", "has_symptom (反查)"],
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["睡眠"],
+        "evidence_phrases": ["H型高血压患者", "横断面问卷调查"],
+        "dependent": true,
+        "required_points": ["用图谱引用报告头晕目眩的库内候选高血压。", "以实际返回的候选继续取证，用文献引用说明中国 H 型高血压人群的睡眠质量研究。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_dependent_overview_rephrased",
+    "category": "依赖查询",
+    "steps": [
+      {
+        "question": "请以图谱里和『头晕目眩』关联的疾病名单为起点，再找睡眠质量相关的论文。告诉我图谱查到了什么、论文主要研究了谁。",
+        "graph": ["头晕目眩", "has_symptom (反查)"],
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["睡眠"],
+        "evidence_phrases": ["我国14个省的2609名H型高血压患者"],
+        "dependent": true,
+        "required_points": ["先反查症状并引用返回的高血压候选。", "后续检索使用真实候选，引用论文摘要说明研究对象是中国 H 型高血压患者。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_faq_prevalence_reference",
+    "category": "FAQ",
+    "steps": [
+      {
+        "question": "请先查询常见问答库。那篇中国 H 型高血压研究里，睡眠不佳的人占多少？",
+        "tool": "search_faq",
+        "faq_question": "中国H型高血压患者睡眠质量差的比例是多少？",
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 1],
+        "keywords": ["19.0%", "19%", "19.0％", "19％"],
+        "evidence_phrases": ["睡眠质量差的比例为19.0%"],
+        "required_points": ["通过已发布 FAQ 引用原文，报告该研究受访者中 19.0% 自述睡眠质量差。", "说明该比例适用于该研究人群。"]
+      }
+    ]
+  },
+  {
+    "id": "pilot_faq_associations",
+    "category": "FAQ",
+    "steps": [
+      {
+        "question": "请先查常见问答库。那篇中国 H 型高血压睡眠研究里，肾病既往史和日常工作压力有被列为睡眠质量的相关因素吗？",
+        "tool": "search_faq",
+        "faq_question": "这项H型高血压研究发现，哪些健康状况和生活背景与睡眠质量有关？",
+        "literature": ["中国H型高血压患者自述睡眠质量及其影响因素分析_NormalPdf.pdf", 7],
+        "keywords": ["慢性肾病", "肾病史"],
+        "evidence_phrases": ["慢性肾病史", "日常生活或工作压力"],
+        "required_points": ["从已发布 FAQ 引出的论文片段确认慢性肾病史和日常生活或工作压力均被列为相关因素。", "把结论限定在论文样本的关联范围内。"]
+      }
+    ]
+  }
+]

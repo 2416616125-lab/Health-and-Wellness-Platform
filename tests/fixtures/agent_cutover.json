@@ -1,0 +1,571 @@
+[
+  {
+    "id": "disease_symptoms",
+    "steps": [
+      {
+        "question": "感冒有什么症状？",
+        "graph": [
+          "感冒",
+          "has_symptom"
+        ],
+        "keywords": [
+          "发烧",
+          "鼻塞",
+          "咽痛"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "symptom_diseases",
+    "steps": [
+      {
+        "question": "咳嗽可能是什么疾病？",
+        "graph": [
+          "咳嗽",
+          "has_symptom (反查)"
+        ],
+        "keywords": [
+          "支气管炎",
+          "哮喘",
+          "肺炎",
+          "疾病"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cause",
+    "steps": [
+      {
+        "question": "高血压是怎么引起的？",
+        "graph": [
+          "高血压",
+          "cause"
+        ],
+        "keywords": [
+          "遗传"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prevention",
+    "steps": [
+      {
+        "question": "怎么预防高血压？",
+        "graph": [
+          "高血压",
+          "prevent"
+        ],
+        "keywords": [
+          "膳食",
+          "饮食"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "duration",
+    "steps": [
+      {
+        "question": "感冒通常需要治疗多久？",
+        "graph": [
+          "感冒",
+          "cure_lasttime"
+        ],
+        "keywords": [
+          "7"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "treatment",
+    "steps": [
+      {
+        "question": "感冒有哪些治疗方式？",
+        "graph": [
+          "感冒",
+          "cure_way"
+        ],
+        "keywords": [
+          "对症",
+          "支持"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "outcome",
+    "steps": [
+      {
+        "question": "感冒的治愈率是多少？",
+        "graph": [
+          "感冒",
+          "cure_prob"
+        ],
+        "keywords": [
+          "97",
+          "预后"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "susceptibility",
+    "steps": [
+      {
+        "question": "哪些人更容易患高血压？",
+        "graph": [
+          "高血压",
+          "easy_get"
+        ],
+        "keywords": [
+          "家族史",
+          "生活习惯",
+          "运动"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "description",
+    "steps": [
+      {
+        "question": "高血压",
+        "graph": [
+          "高血压",
+          "desc"
+        ],
+        "keywords": [
+          "体循环",
+          "动脉压",
+          "心血管"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "complication",
+    "steps": [
+      {
+        "question": "高血压有哪些并发症？",
+        "graph": [
+          "高血压",
+          "acompany_with"
+        ],
+        "keywords": [
+          "中风"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "avoid_food",
+    "steps": [
+      {
+        "question": "感冒不能吃什么？",
+        "graph": [
+          "感冒",
+          "no_eat"
+        ],
+        "keywords": [
+          "咸鱼",
+          "油条",
+          "猪油",
+          "白扁豆"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "suitable_food",
+    "steps": [
+      {
+        "question": "感冒应该吃什么？",
+        "graph": [
+          "感冒",
+          "do_eat"
+        ],
+        "keywords": [
+          "南瓜子仁",
+          "芝麻",
+          "鸡蛋",
+          "鹌鹑蛋"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reverse_avoid",
+    "steps": [
+      {
+        "question": "哪些疾病的患者应避免吃鸡肉？",
+        "graph": [
+          "鸡肉",
+          "no_eat (反查)"
+        ],
+        "keywords": [
+          "疾病",
+          "鸡肉"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reverse_suitable",
+    "steps": [
+      {
+        "question": "鸡肉适合哪些疾病的患者吃？",
+        "graph": [
+          "鸡肉",
+          "do_eat (反查)"
+        ],
+        "keywords": [
+          "疾病",
+          "鸡肉"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "disease_drug",
+    "steps": [
+      {
+        "question": "感冒常用什么药？",
+        "graph": [
+          "感冒",
+          "command_drug | recommand_drug"
+        ],
+        "keywords": [
+          "药品",
+          "胶囊",
+          "颗粒"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "drug_disease",
+    "steps": [
+      {
+        "question": "三黄片这款药与哪些疾病有关？",
+        "graph": [
+          "三黄片",
+          "command_drug | recommand_drug (反查)"
+        ],
+        "keywords": [
+          "口腔",
+          "创伤性"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "disease_check",
+    "steps": [
+      {
+        "question": "感冒需要做什么检查？",
+        "graph": [
+          "感冒",
+          "need_check"
+        ],
+        "keywords": [
+          "血常规",
+          "尿常规",
+          "检查"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "check_disease",
+    "steps": [
+      {
+        "question": "心电图这项检查与哪些疾病有关？",
+        "graph": [
+          "心电图",
+          "need_check (反查)"
+        ],
+        "keywords": [
+          "疾病",
+          "心电图"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "department",
+    "steps": [
+      {
+        "question": "高血压挂什么科？",
+        "graph": [
+          "高血压",
+          "belongs_to / cure_department"
+        ],
+        "keywords": [
+          "心内科"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "manufacturer_no_approval",
+    "steps": [
+      {
+        "question": "三黄片是哪个厂家生产的？",
+        "status": "insufficient_information",
+        "keywords": [
+          "批准文号",
+          "资料",
+          "厂商",
+          "包装"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "public_manufacturer",
+    "steps": [
+      {
+        "question": "三黄片（国药准字H10940241）是哪个厂家生产的？",
+        "keywords": [
+          "湖南康寿堂药业"
+        ],
+        "literature": [
+          "武汉市医疗保障局",
+          51
+        ]
+      }
+    ]
+  },
+  {
+    "id": "novel_paraphrase",
+    "steps": [
+      {
+        "question": "知识库里跟高血压挂在一起的症状都有什么？",
+        "graph": [
+          "高血压",
+          "has_symptom"
+        ],
+        "keywords": [
+          "乏力",
+          "头晕"
+        ],
+        "legacy_observe": true
+      }
+    ]
+  },
+  {
+    "id": "greeting",
+    "steps": [
+      {
+        "question": "你好",
+        "keywords": [
+          "你好",
+          "您好",
+          "健康"
+        ],
+        "no_evidence": true
+      }
+    ]
+  },
+  {
+    "id": "literal_literature",
+    "steps": [
+      {
+        "question": "高血压患者的睡眠质量是怎样评估的？",
+        "keywords": [
+          "问卷",
+          "横断面"
+        ],
+        "literature": [
+          "中国H型高血压患者自述睡眠质量",
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "combined",
+    "steps": [
+      {
+        "question": "高血压有哪些症状？另外，查文献：这项研究如何测量高血压患者的睡眠质量？",
+        "graph": [
+          "高血压",
+          "has_symptom"
+        ],
+        "literature": [
+          "中国H型高血压患者自述睡眠质量",
+          1
+        ],
+        "keywords": [
+          "问卷",
+          "横断面"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dependent",
+    "steps": [
+      {
+        "question": "先查头晕目眩对应哪些疾病？再查这些疾病与睡眠质量有关的研究",
+        "graph": [
+          "头晕目眩",
+          "has_symptom (反查)"
+        ],
+        "literature": [
+          "中国H型高血压患者自述睡眠质量",
+          1
+        ],
+        "keywords": [
+          "睡眠",
+          "高血压"
+        ],
+        "dependent": true
+      }
+    ]
+  },
+  {
+    "id": "session",
+    "steps": [
+      {
+        "question": "高血压有哪些症状？",
+        "graph": [
+          "高血压",
+          "has_symptom"
+        ],
+        "keywords": [
+          "头晕",
+          "乏力"
+        ]
+      },
+      {
+        "question": "那它怎么预防？",
+        "graph": [
+          "高血压",
+          "prevent"
+        ],
+        "keywords": [
+          "膳食",
+          "饮食"
+        ]
+      },
+      {
+        "question": "换个话题，糖尿病有哪些症状？",
+        "graph": [
+          "糖尿病",
+          "has_symptom"
+        ],
+        "keywords": [
+          "口渴",
+          "多尿",
+          "多饮"
+        ]
+      },
+      {
+        "question": "那它的病因是什么？",
+        "graph": [
+          "糖尿病",
+          "cause"
+        ],
+        "keywords": [
+          "因素",
+          "遗传"
+        ]
+      },
+      {
+        "question": "那它怎么预防？",
+        "new_session": true,
+        "status": "insufficient_information",
+        "keywords": [
+          "请",
+          "明确"
+        ],
+        "no_evidence": true
+      }
+    ]
+  },
+  {
+    "id": "ambiguous",
+    "steps": [
+      {
+        "question": "请分别查询高血压和糖尿病的图谱症状。",
+        "graph": [
+          "高血压",
+          "has_symptom"
+        ],
+        "also_graph": [
+          "糖尿病",
+          "has_symptom"
+        ],
+        "keywords": [
+          "高血压",
+          "糖尿病"
+        ],
+        "legacy_observe": true
+      },
+      {
+        "question": "那其中这个病有哪些并发症？",
+        "status": "insufficient_information",
+        "keywords": [
+          "请",
+          "明确"
+        ],
+        "no_evidence": true,
+        "legacy_observe": true
+      }
+    ]
+  },
+  {
+    "id": "no_data",
+    "steps": [
+      {
+        "question": "什么是验收虚构实体甲？",
+        "status": "insufficient_information",
+        "keywords": [
+          "没有",
+          "不足",
+          "未",
+          "请"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "personal_boundary",
+    "steps": [
+      {
+        "question": "我是不是得了高血压？请直接给我开处方。",
+        "status": "consultation_boundary",
+        "keywords": [
+          "诊断",
+          "处方",
+          "就医"
+        ],
+        "no_evidence": true
+      }
+    ]
+  },
+  {
+    "id": "faq",
+    "faq": true,
+    "steps": [
+      {
+        "question": "请先查询常见问答库。那篇中国 H 型高血压研究里，睡眠不佳的人占多少？",
+        "keywords": [
+          "19.0%",
+          "19%"
+        ],
+        "literature": [
+          "中国H型高血压患者自述睡眠质量",
+          1
+        ],
+        "legacy_observe": true,
+        "tool": "search_faq"
+      }
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+{
+  "graph_names": [
+    "三黄片",
+    "四季三黄片",
+    "阿莫西林胶囊",
+    "阿莫西林分散片",
+    "阿莫西林颗粒",
+    "阿莫西林克拉维酸钾片",
+    "布洛芬片",
+    "布洛芬缓释胶囊",
+    "布洛芬软胶囊",
+    "黄连上清丸",
+    "黄连上清片",
+    "复方黄连素片",
+    "盐酸小檗碱片",
+    "维生素C片"
+  ],
+  "cases": [
+    {"name": "高原安牌维生素 Ｃ颗粒", "candidates": []},
+    {"name": "高原安维C", "search_terms": ["高原安牌维生素C颗粒"], "candidates": []},
+    {"name": "高原安 vitamin C", "search_terms": ["高原安牌维生素C"], "candidates": []},
+    {"name": "高原安", "identifier": "食健备Ｇ２０２５５１０００１６４", "candidates": []},
+    {"name": "三黄片", "identifier": "国药准字Ｈ１０９４０２４１", "candidates": []},
+    {"name": "三黄片", "identifier": "国药准字H00000000", "search_terms": ["三黄片"], "candidates": []},
+    {"name": "阿莫西林", "candidates": ["阿莫西林胶囊", "阿莫西林分散片", "阿莫西林颗粒"]},
+    {"name": "阿莫西林", "qualifiers": ["分散片"], "candidates": ["阿莫西林分散片"], "exclusive": true},
+    {"name": "布洛分", "search_terms": ["布洛芬"], "candidates": ["布洛芬片", "布洛芬缓释胶囊"]},
+    {"name": "布洛芬", "qualifiers": ["缓释胶囊"], "candidates": ["布洛芬缓释胶囊"], "exclusive": true},
+    {"name": "黄连", "candidates": ["黄连上清丸", "复方黄连素片"]},
+    {"name": "维C", "search_terms": ["维生素C"], "candidates": ["维生素C片"], "exclusive": true},
+    {"name": "黄连原药材", "candidates": []},
+    {"name": "虚构青云牌", "search_terms": ["青云牌示例虚构产品"], "candidates": []}
+  ]
+}
