@@ -1,0 +1,47 @@
+# 本地凭据与配置
+.env
+.env.*
+.envrc
+!/.env.example
+
+# Python 虚拟环境、缓存与构建产物
+.venv/
+venv/
+.conda/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+/build/
+/dist/
+
+# 本机编辑器配置和临时文件
+/.idea/
+/.vscode/*
+!/.vscode/settings.json
+.DS_Store
+~$*
+*.log
+*.pid
+
+# 本地知识库资料、下载模型和运行数据
+/data/*
+!/data/.gitkeep
+/models/*
+!/models/.gitkeep
+/storage/*
+!/storage/.gitkeep
+
+# 内部文档、验收归档和实验输出。公开文档逐份放行。
+/docs/*
+!/docs/public/
+/docs/public/*
+!/docs/public/README.md
+/work/
