@@ -59,7 +59,7 @@ function statusPill(status) {
 }
 
 function answerMark() {
-  const mark = element("span", "answer-mark", "杏");
+  const mark = element("span", "answer-mark", "岭");
   mark.setAttribute("aria-hidden", "true");
   return mark;
 }

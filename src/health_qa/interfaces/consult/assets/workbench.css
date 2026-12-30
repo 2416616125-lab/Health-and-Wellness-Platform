@@ -41,7 +41,7 @@
 }
 
 .workbench-sidebar .brand { grid-area: brand; gap: 8px; }
-.workbench-sidebar .brand strong { font-size: 19px; font-weight: 680; }
+.workbench-sidebar .brand strong { font-size: 15px; font-weight: 680; line-height: 1.35; }
 .workbench-sidebar .brand div span { color: var(--sidebar-muted); }
 .workbench-sidebar .brand-mark {
   width: 32px;

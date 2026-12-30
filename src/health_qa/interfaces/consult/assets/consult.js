@@ -1,4 +1,4 @@
-import {answerCard, button, element, pendingAnswer, statusLabels} from "./consult-components.js?v=11";
+import {answerCard, button, element, pendingAnswer, statusLabels} from "./consult-components.js?v=12";
 
 const form = document.querySelector("#composer");
 const input = document.querySelector("#question");

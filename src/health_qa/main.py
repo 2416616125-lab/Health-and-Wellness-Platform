@@ -210,7 +210,7 @@ async def lifespan(app: FastAPI):
             yield
 
 
-app = FastAPI(title="杏林大健康问答", lifespan=lifespan)
+app = FastAPI(title="岭康大健康循证智库", lifespan=lifespan)
 
 
 # 把未处理的 SQLite 异常转换为带统一提示的 HTTP 503 JSON。
