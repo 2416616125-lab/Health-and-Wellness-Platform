@@ -40,8 +40,8 @@ class LiteratureQuery(EvidenceQuery):
     evidence_focus: EvidenceFocus = Field(
         default="detail",
         description=(
-            "按用户这次对文献的要求填写。查有哪些相关研究或研究概况用 overview，"
-            "查精确数据、方法、指标或结论中的某一细节用 detail，两者都明确要求时用 mixed。"
+            "【文献查询目标】\n- overview：有哪些相关研究或研究概况。"
+            "\n- detail：精确数据、方法、指标或结论中的某一细节。\n- mixed：本次明确要求概况和细节。"
         ),
     )
 
@@ -169,49 +169,53 @@ def consultation_tools(
     tools = (
         StructuredTool.from_function(
             lookup_symptom_diseases,
-            description="从只读 Neo4j 知识图谱反查与单个症状关联的疾病。",
+            description="【用途】\n- 从只读 Neo4j 知识图谱反查关联疾病。\n【输入】\n- 每次核对单个症状。",
             args_schema=SymptomQuery,
         ),
         StructuredTool.from_function(
             search_literature,
-            description="检索本地医学文献原文，包括不良反应、风险比较、护理、研究方法和结果。依赖上轮图谱时携带其引用或已核实的候选。",
+            description=("【用途】\n- 检索本地医学文献原文，包括不良反应、风险比较、护理、研究方法和结果。"
+                         "\n【图谱依赖】\n- 承接上轮图谱时携带其引用或已核实的候选。"),
             args_schema=LiteratureQuery,
         ),
         StructuredTool.from_function(
             query_health_graph,
             description=(
-                "按实体名称查只读图谱。description 简介，symptoms 疾病查症状，cause 病因，prevention 预防，"
-                "duration 治疗周期、treatment 治疗方式、outcome 治愈资料、susceptible_groups 易感人群；"
-                "complications 并发症，suitable_foods 宜吃、avoid_foods 应避免；"
-                "diseases_for_suitable_food、diseases_for_avoid_food 是从食品反查疾病；"
-                "related_drugs 疾病查药品，diseases_for_drug 药品查疾病，"
-                "checks 疾病查检查，diseases_for_check 检查查疾病，departments 科室，producers 厂商。"
+                "【用途】\n- 按实体名称查只读图谱。"
+                "\n【疾病资料】\n- description 简介，symptoms 症状，cause 病因，prevention 预防。"
+                "\n- duration 治疗周期，treatment 治疗方式，outcome 治愈资料，susceptible_groups 易感人群。"
+                "\n- complications 并发症，departments 科室。"
+                "\n【关联与方向】\n- suitable_foods 宜吃、avoid_foods 应避免，从食品反查疾病分别用 diseases_for_suitable_food、diseases_for_avoid_food。"
+                "\n- related_drugs 疾病查药品，diseases_for_drug 药品查疾病，producers 药品查厂商。"
+                "\n- checks 疾病查检查，diseases_for_check 检查查疾病。"
             ),
             args_schema=GraphQuery,
         ),
         StructuredTool.from_function(
             lookup_drug_producers,
-            description="根据上一轮的关联药品名单批量查厂商，区分已记录厂商、候选简称和缺失记录。",
+            description="【用途】\n- 根据上一轮的关联药品名单批量查厂商。\n【结果】\n- 区分已记录厂商、候选简称和缺失记录。",
             args_schema=DrugProducerQuery,
         ),
         StructuredTool.from_function(
             resolve_health_entity,
-            description="按用户原文核对完整名称的实体类型。单独疾病名默认查简介，单独症状名反查。",
+            description="【用途】\n- 按用户原文核对完整名称的实体类型。\n【后续查询】\n- 单独疾病名默认查简介，单独症状名反查。",
             args_schema=EntityQuery,
         ),
         StructuredTool.from_function(
             resolve_product_name,
             description=(
-                "按用户原文核对图谱中的药品名称。文号或备案号缺少登记记录时返回空结果。name 保留原有简称或错字，"
-                "用 search_terms 传模型推测的正确写法或全称，qualifiers 传原话中的品牌、剂型或厂商。"
-                "唯一精确命中返回标准名称；命中模型推测或名称片段时给出候选，"
-                "候选仅用于澄清，不能作为功效、适应证或成分的依据。"
+                "【用途】\n- 按用户原文核对图谱中的药品名称。"
+                "\n【输入】\n- name 保留原有简称或错字。search_terms 传模型推测的正确写法或全称。"
+                "\n- qualifiers 传原话中的品牌、剂型或厂商。"
+                "\n【结果】\n- 唯一精确命中时返回标准名称。文号或备案号缺少登记记录时返回空结果。"
+                "\n- 命中模型推测或名称片段时给出候选，仅用于澄清，不能作为功效、适应证或成分的依据。"
             ),
             args_schema=ProductNameQuery,
         ),
         StructuredTool.from_function(
             search_faq,
-            description="检索已审核发布的常见问答。适用于标准咨询及常见护理问题。检查适用范围和原文；未命中或范围不符时可继续查文献。",
+            description=("【用途】\n- 为标准咨询及常见护理问题检索已审核发布的常见问答。"
+                         "\n【核对与补查】\n- 检查适用范围和原文。未命中或范围不符时可继续查文献。"),
             args_schema=EvidenceQuery,
         ),
     )

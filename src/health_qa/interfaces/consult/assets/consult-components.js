@@ -36,6 +36,7 @@ const graphRelationLabels = {
   "need_check (反查)": "检查关联疾病",
   "belongs_to / cure_department": "就诊科室",
   drugs_of: "厂商资料",
+  "drugs_of (反查)": "厂商关联的其他药品",
 };
 
 export function element(tag, className, text) {

@@ -32,11 +32,11 @@ def execute_consultation_steps(
             answer, tool_calls = answer_question(step, tool_calls)
         trace.record("plan_step", step=step.id, operation="answer", status=answer.status, tool_calls=tool_calls)
         results.append((step, answer))
-    return _merge_step_answers(results)
+    return merge_step_answers(results)
 
 
 # 重编图谱和原文引用后拼接各子问，返回整体状态及合并的证据。
-def _merge_step_answers(results: list[tuple[AnswerStep, QuestionAnswer]]) -> QuestionAnswer:
+def merge_step_answers(results: list[tuple[AnswerStep, QuestionAnswer]]) -> QuestionAnswer:
     graph: list[GraphEvidence] = []
     sources: list[PassageMatch] = []
     sections = []

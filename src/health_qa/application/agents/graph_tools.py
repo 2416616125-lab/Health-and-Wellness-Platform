@@ -26,29 +26,35 @@ Operation = Literal[
     "departments", "producers",
 ]
 
-GRAPH_GUIDE = """本地 Neo4j 按 name 查询。业务标签：Disease 疾病，Symptom 症状，Drug 药品，Food 食品，
-Check 检查，Department 科室，Producer 厂商。ProducerDataStatus 是厂商资料状态，不能当成厂商。
-实体名称示例：高血压、糖尿病是疾病，头晕是症状，黄连上清片是药品，心内科是科室。
-传入原话里的完整实体名。对象类型不明确时可用 resolve_health_entity 核对，药品别名可用 resolve_product_name。
-图谱工具支持以下直查、反查和字段，不可自造查询操作：
+GRAPH_GUIDE = """【图谱实体与名称】
+- 本地 Neo4j 按 name 查询。Disease 表示疾病，Symptom 表示症状，Drug 表示药品，Food 表示食品，Check 表示检查，Department 表示科室，Producer 表示厂商。
+- ProducerDataStatus 只记录厂商资料状态，不能当成厂商。
+- 高血压、糖尿病是疾病，头晕是症状，黄连上清片是药品，心内科是科室。
+- 传入原话里的完整实体名。对象类型不明确时用 resolve_health_entity 核对，药品别名可用 resolve_product_name。
+
+【图谱关系与可用操作】
+- 只使用以下直查、反查和字段操作。
 - Disease → Symptom (has_symptom) 查疾病症状用 symptoms，按症状反查关联疾病用 lookup_symptom_diseases。
 - Disease → Disease (acompany_with) 查并发症用 complications。
 - Disease → Drug (command_drug/recommand_drug) 用 related_drugs，Drug → Disease 反查用 diseases_for_drug。
-- Disease → Food (do_eat/no_eat) 用 suitable_foods/avoid_foods，反查用 diseases_for_suitable_food/diseases_for_avoid_food。
-  库里另有 recommand_eat，当前咨询工具未开放这条边。保留宜吃、忌吃及冲突标记的区别。
-- Disease → Check (need_check) 用 checks；按检查反查疾病用 diseases_for_check。
-- Disease → Department (belongs_to) 用 departments，亦可读疾病字段 cure_department。
+- Disease → Food (do_eat/no_eat) 用 suitable_foods/avoid_foods，反查用 diseases_for_suitable_food/diseases_for_avoid_food。保留宜吃、忌吃及冲突标记的区别。库里另有 recommand_eat，当前咨询工具未开放这条边。
+- Disease → Check (need_check) 用 checks，按检查反查疾病用 diseases_for_check。
+- Disease → Department (belongs_to) 用 departments，也可读疾病字段 cure_department。
 - Drug → Producer/ProducerDataStatus (drugs_of) 用 producers。保留厂商候选简称与资料不足的限制。
-- Disease 属性：desc 简介用 description，cause 病因用 cause，prevent 预防用 prevention，
-  easy_get 易感人群用 susceptible_groups，cure_way、cure_lasttime、cure_prob 用 treatment、duration、outcome。
-图谱给出库内关联。药品不良反应、相互作用、成分、风险比较、指南和研究结论查库内文献。
-单跳：输入实体和关系或字段已明确，直接查询，如疾病有哪些症状。开放式研究或护理问题可直接查文献。
-已发布 FAQ 可用于范围匹配的常见问答。当前来源无结果时可换合适来源继续查同一主题。
-多路：如果问题包含独立的结构化事实与研究问题，可以分别查图谱和文献。
-多跳：如果后续问题的对象由前一步决定，先取真实候选，再选择下一工具并使用回执。
-例如疾病查药品后查这些药的厂商，或疾病查并发症后查这些疾病的护理；
-“某疾病的关联用药中，哪种不良反应更少”亦是多跳，先取候选 Drug，再按真实药名查比较文献。
-比较候选集合时，疾病与关联条件就是第一跳输入。候选药名由图谱返回，用户无需提供单个药品名或包装编号。"""
+- 沿已查厂商反查其他 Drug 时，关系方向相反，依赖计划 graph_steps 用 other_drugs_for_producers。
+
+【疾病属性与操作】
+- 简介 desc、病因 cause、预防 prevent 分别用 description、cause、prevention。
+- 易感人群 easy_get 用 susceptible_groups。
+- 治疗方式 cure_way、治疗周期 cure_lasttime、治愈资料 cure_prob 分别用 treatment、duration、outcome。
+
+【来源选择与多跳】
+- 输入实体和关系或字段已明确时可单跳直查，如查询某疾病的症状。图谱只给出库内关联。
+- 药品不良反应、相互作用、成分、风险比较、指南和研究结论查库内文献。开放式研究或护理问题可直接查文献。
+- 已发布 FAQ 可用于范围匹配的常见问答。当前来源无结果时可换合适来源继续查同一主题。
+- 问题包含独立的结构化事实与研究问题时，可分别查图谱和文献。
+- 后续问题的对象由前一步决定时，先取真实候选，再选择下一工具并使用回执。例如按疾病查关联药品后查这些药的厂商，或按疾病查并发症后查这些疾病的护理。
+- 比较某疾病的关联用药中哪种不良反应更少时，先用疾病与关联条件取得候选 Drug，再按真实药名查比较文献。用户无需提供单个药品名或包装编号。"""
 
 
 # 在原句中寻找包含已查询短名称的完整提及，供空结果时复查。无合适提及时返回 None。

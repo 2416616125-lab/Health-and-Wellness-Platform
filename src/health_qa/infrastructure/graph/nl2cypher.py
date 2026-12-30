@@ -18,13 +18,13 @@ logger = logging.getLogger(__name__)
 QueryParameters = dict[str, str | int | list[str]]
 
 ENTITY_LABELS = "Disease Symptom Drug Food Check Department"
-SCHEMA = """各节点通过 name 标识。关系均为有向：
-Disease -[:has_symptom]-> Symptom；Disease -[:acompany_with]-> Disease；
-Disease -[:command_drug|recommand_drug]-> Drug；Disease -[:do_eat|no_eat]-> Food；
-Disease -[:need_check]-> Check；Disease -[:belongs_to]-> Department；
-Drug -[:drugs_of]-> Producer 或 ProducerDataStatus，其中关系属性 status='candidate' 表示候选简称，
-ProducerDataStatus 是状态节点。Disease 属性有 desc、cause、prevent、easy_get、
-cure_way、cure_lasttime、cure_prob、cure_department。"""
+SCHEMA = """【节点、方向与属性】
+- 各节点通过 name 标识。以下关系均为有向。
+- 疾病与症状、并发症：Disease -[:has_symptom]-> Symptom，Disease -[:acompany_with]-> Disease。
+- 疾病与药品、食品：Disease -[:command_drug|recommand_drug]-> Drug，Disease -[:do_eat|no_eat]-> Food。
+- 疾病与检查、科室：Disease -[:need_check]-> Check，Disease -[:belongs_to]-> Department。
+- 药品与厂商：Drug -[:drugs_of]-> Producer 或 ProducerDataStatus。关系属性 status='candidate' 表示候选简称，ProducerDataStatus 是状态节点。
+- Disease 属性有 desc、cause、prevent、easy_get、cure_way、cure_lasttime、cure_prob、cure_department。"""
 
 
 @dataclass(frozen=True)
@@ -41,104 +41,132 @@ class QueryTask:
 # 业务契约保留中文目标、允许的模型结构和返回字段。具体的匹配、筛选及聚合语句由模型生成。
 TASKS = {
     "entity_types": QueryTask(
-        "按 $name 精确查询所有业务实体类型。用 MATCH (n:Disease|Symptom|Drug|Food|Check|Department) "
-        "约束节点，再从 labels(n) 提取这些类型，去重并按字母排序。",
+        "- 按 $name 精确查询所有业务实体类型。用 MATCH (n:Disease|Symptom|Drug|Food|Check|Department) 约束节点。"
+        "\n- 从 labels(n) 提取这些类型，去重并按字母排序。",
         "kind", ENTITY_LABELS, literals=tuple(ENTITY_LABELS.split()),
     ),
     "entity_kind": QueryTask(
-        "精确匹配 $name 的 Disease 或 Symptom，分别返回小写 disease 或 symptom。疾病优先，最多一条。",
+        "- 精确匹配 $name 对应的 Disease 或 Symptom，分别返回小写 disease 或 symptom。"
+        "\n- 疾病优先，最多一条。",
         "kind", "Disease Symptom", literals=("disease", "symptom", "Disease", "Symptom"),
     ),
-    "drug_names": QueryTask("列出图谱中所有非空药品标准名称，去重并排序。", "name", "Drug"),
+    "drug_names": QueryTask("- 列出图谱中所有非空药品标准名称，去重并排序。", "name", "Drug"),
     "symptoms": QueryTask(
-        "按 $disease 精确匹配疾病，返回非空去重的症状名称列表，按名称排序。未命中返回零行。",
+        "- 按 $disease 精确匹配疾病。"
+        "\n- 返回非空、去重的症状名称列表，按名称排序。未命中返回零行。",
         "disease symptoms", "Disease Symptom", "has_symptom", anchor=("disease", "disease"),
     ),
     "diseases": QueryTask(
-        "按 Symptom.name IN $symptoms 精确匹配若干症状。按症状分组返回完整的非空去重疾病名称列表，"
-        "应用层用完整名单求交集，严禁 LIMIT、SKIP 或切片。",
+        "- 按 Symptom.name IN $symptoms 精确匹配若干症状。"
+        "\n- 按症状分组，返回完整、非空、去重的疾病名称列表。"
+        "\n- 应用层用完整名单求交集，严禁 LIMIT、SKIP 或切片。",
         "symptom diseases", "Disease Symptom", "has_symptom", anchor=("symptom", "symptoms"),
     ),
     "checks": QueryTask(
-        "按 $disease 精确找疾病关联检查，返回非空去重的检查名称列表。",
+        "- 按 $disease 精确匹配疾病关联检查。"
+        "\n- 返回非空、去重的检查名称列表。",
         "disease checks", "Disease Check", "need_check", anchor=("disease", "disease"),
     ),
     "diseases_by_check": QueryTask(
-        "从 $check 精确反查需要该检查的疾病。逐行直接返回检查名 AS check_name、非空疾病名 AS disease，"
-        "应用层会按名称排序和统计，返回完整名单。",
+        "- 从 $check 精确反查需要该检查的疾病。"
+        "\n- 逐行直接返回检查名 AS check_name、非空疾病名 AS disease。"
+        "\n- 返回完整名单，由应用层按名称排序和统计。",
         "check_name disease", "Disease Check", "need_check", anchor=("check_name", "check"),
     ),
     "foods": QueryTask(
-        "精确匹配 $disease，读取同时包含 do_eat 和 no_eat 的一跳关系模式。"
-        "每条结果直接投影疾病名 AS disease、食物名 AS food、type(r) AS relation。"
-        "只返回带非空名称的关系，应用层会合并并判断冲突。",
+        "- 精确匹配 $disease，读取同时包含 do_eat 和 no_eat 的一跳关系模式。"
+        "\n- 逐条直接投影疾病名 AS disease、食物名 AS food、type(r) AS relation。"
+        "\n- 只返回带非空名称的关系，应用层会合并并判断冲突。",
         "disease food relation", "Disease Food", "do_eat no_eat", anchor=("disease", "disease"),
     ),
     "diseases_by_food": QueryTask(
-        "按 $food 精确反查，读取同时包含 do_eat 和 no_eat 的一跳关系模式。"
-        "每条结果直接投影疾病名 AS disease、食物名 AS food、type(r) AS relation。"
-        "只返回带非空名称的关系，应用层会合并并判断冲突。",
+        "- 按 $food 精确反查，读取同时包含 do_eat 和 no_eat 的一跳关系模式。"
+        "\n- 逐条直接投影疾病名 AS disease、食物名 AS food、type(r) AS relation。"
+        "\n- 只返回带非空名称的关系，应用层会合并并判断冲突。",
         "disease food relation", "Disease Food", "do_eat no_eat", anchor=("food", "food"),
     ),
     "drugs": QueryTask(
-        "按 $disease 精确匹配，以 command_drug 和 recommand_drug 一跳查关联 Drug。"
-        "每条结果直接返回疾病名 AS disease、非空药名 AS drug_name，应用层会统计和截取。",
+        "- 按 $disease 精确匹配，以 command_drug 和 recommand_drug 一跳查关联 Drug。"
+        "\n- 逐条直接返回疾病名 AS disease、非空药名 AS drug_name，由应用层统计和截取。",
         "disease drug_name", "Disease Drug", "command_drug recommand_drug", anchor=("disease", "disease"),
     ),
     "diseases_by_drug": QueryTask(
-        "从 $drug 精确反查 command_drug 和 recommand_drug。逐行直接返回药名 AS drug_name、"
-        "非空疾病名 AS disease，应用层会按名称排序和统计，返回完整名单。",
+        "- 从 $drug 精确反查 command_drug 和 recommand_drug。"
+        "\n- 逐行直接返回药名 AS drug_name、非空疾病名 AS disease。"
+        "\n- 返回完整名单，由应用层按名称排序和统计。",
         "drug_name disease", "Disease Drug", "command_drug recommand_drug", anchor=("drug_name", "drug"),
     ),
     "description": QueryTask(
-        "取 $disease 对应疾病最完整的非空 desc，按文本长度降序，最多一条。",
+        "- 取 $disease 对应疾病最完整的非空 desc。"
+        "\n- 按文本长度降序，最多一条。",
         "disease description", "Disease", properties="desc", anchor=("disease", "disease"),
     ),
     "cause": QueryTask(
-        "取 $disease 对应疾病最完整的非空 cause，按文本长度降序，最多一条。",
+        "- 取 $disease 对应疾病最完整的非空 cause。"
+        "\n- 按文本长度降序，最多一条。",
         "disease cause", "Disease", properties="cause", anchor=("disease", "disease"),
     ),
     "prevention": QueryTask(
-        "取 $disease 对应疾病最完整的非空 prevent，按文本长度降序，最多一条。",
+        "- 取 $disease 对应疾病最完整的非空 prevent。"
+        "\n- 按文本长度降序，最多一条。",
         "disease prevention", "Disease", properties="prevent", anchor=("disease", "disease"),
     ),
     "complications": QueryTask(
-        "按 $disease 查出向并发症关联，排除同名与空名称，按疾病分组收集去重名称。",
+        "- 按 $disease 查出向并发症关联，排除同名与空名称。"
+        "\n- 按疾病分组收集去重名称。",
         "disease complications", "Disease", "acompany_with", anchor=("disease", "disease"),
     ),
     "susceptible_groups": QueryTask(
-        "取 $disease 对应疾病最完整的非空 easy_get，按文本长度降序，最多一条。",
+        "- 取 $disease 对应疾病最完整的非空 easy_get。"
+        "\n- 按文本长度降序，最多一条。",
         "disease groups", "Disease", properties="easy_get", anchor=("disease", "disease"),
     ),
     "treatment": QueryTask(
-        "精确读取 $disease 的原始字段 cure_way AS methods、cure_lasttime AS duration、cure_prob AS outcome。保留 null。",
+        "- 精确读取 $disease 的原始字段 cure_way AS methods、cure_lasttime AS duration、cure_prob AS outcome。"
+        "\n- 保留 null。",
         "disease methods duration outcome", "Disease", properties="cure_way cure_lasttime cure_prob",
         anchor=("disease", "disease"),
     ),
     "departments": QueryTask(
-        "精确匹配 $disease，OPTIONAL MATCH 科室关系。返回去重科室列表以及原始 cure_department 字段。",
+        "- 精确匹配 $disease，OPTIONAL MATCH 科室关系。"
+        "\n- 返回去重科室列表以及原始 cure_department 字段。",
         "disease departments recorded_departments", "Disease Department", "belongs_to", "cure_department",
         anchor=("disease", "disease"),
     ),
+    "drugs_for_producers": QueryTask(
+        "- 按 Producer.name IN $producers 精确反查 drugs_of 对应的 Drug。"
+        "\n- 直接返回药名 AS drug、厂商名 AS producer、labels(p) AS producer_kinds 和 r.status AS producer_status。"
+        "\n- 不筛选候选状态，排除状态节点，不做聚合。",
+        "drug producer producer_kinds producer_status", "Drug Producer", "drugs_of", "status",
+        anchor=("producer", "producers"),
+    ),
     "producers": QueryTask(
-        "用 Drug.name IN $drugs 批量查实际存在的 drugs_of。目标类型为 Producer 或 ProducerDataStatus。"
-        "直接返回药品名 AS drug、目标名 AS producer、labels(p) AS producer_kinds、关系原始 r.status AS producer_status。"
-        "保留 null 状态，不使用 CASE、过滤候选、聚合或 OPTIONAL MATCH。应用层会按状态分类。",
+        "- 用 Drug.name IN $drugs 批量查实际存在的 drugs_of，目标类型为 Producer 或 ProducerDataStatus。"
+        "\n- 直接返回药品名 AS drug、目标名 AS producer、labels(p) AS producer_kinds、关系原始 r.status AS producer_status。"
+        "\n- 保留 null 状态，不使用 CASE、过滤候选、聚合或 OPTIONAL MATCH。应用层会按状态分类。",
         "drug producer producer_kinds producer_status", "Drug Producer ProducerDataStatus", "drugs_of", "status",
         anchor=("drug", "drugs"),
     ),
 }
 
-PROMPT = f"""将给定中文目标转换成 Neo4j Cypher，仅输出 JSON 对象 {{"cypher":"..."}}。
+PROMPT = f"""【任务与输出】
+- 将输入的中文目标转换成 Neo4j 只读 Cypher，仅输出 JSON 对象 {{"cypher":"..."}}。
+
 {SCHEMA}
-从 MATCH 开始。每个 MATCH 只有一个节点或一条有向关系，部门的缺省字段才需 OPTIONAL MATCH。
-关系类型并列时用 -[r:do_eat|no_eat]-> 这种形式。必要时使用 UNWIND、WITH、WHERE、RETURN 和 ORDER BY。
-每个节点首次出现时标明允许的业务标签，多类标签用 :A|B；已有变量可在后续 MATCH 中复用。
-只用输入声明的参数，精确匹配用 name: $参数、变量.name = $参数或变量.name IN $数组参数。
-关系类型严格采用提供的方向和名称。禁止写入、过程调用、注释、分号、动态标签和可变长度匹配。
-只返回要求的列，需时明确使用 AS 别名。ORDER BY 引用别名来排序相应的返回值。去除空白名称，集合按要求去重。
-可用 trim、size、collect、count、coalesce、labels、type，字符串字面量仅可用空字符串及声明的值。
-参考风格：MATCH (d:Disease {{name: $disease}})-[:has_symptom]->(s:Symptom)
+
+【匹配与参数】
+- 从 MATCH 开始。每个 MATCH 只有一个节点或一条有向关系，部门的缺省字段才需 OPTIONAL MATCH。
+- 关系方向与名称严格按输入。并列关系类型用 -[r:do_eat|no_eat]->。必要时使用 UNWIND、WITH、WHERE、RETURN 和 ORDER BY。
+- 每个节点首次出现时标明允许的业务标签，多类标签用 :A|B。已有变量可在后续 MATCH 中复用。
+- 只使用输入声明的参数。精确匹配用 name: $参数、变量.name = $参数或变量.name IN $数组参数。
+
+【只读限制与返回列】
+- 禁止写入、过程调用、注释、分号、动态标签和可变长度匹配。
+- 只返回要求的列，需时用 AS 声明别名。ORDER BY 使用相应别名排序。去除空白名称，集合按要求去重。
+- 可用 trim、size、collect、count、coalesce、labels、type。字符串字面量仅可用空字符串及输入声明的值。
+
+【Cypher 示例】
+MATCH (d:Disease {{name: $disease}})-[:has_symptom]->(s:Symptom)
 WHERE s.name IS NOT NULL AND trim(s.name) <> ''
 RETURN d.name AS disease, collect(DISTINCT trim(s.name)) AS symptoms"""
 
@@ -404,7 +432,8 @@ class NL2CypherReader:
             except (ValueError, CypherSyntaxError):
                 if attempt:
                     raise
-                payload["修正要求"] = "上次未通过只读、参数、语法或返回列核验。严格按结构重新生成。"
+                payload["修正要求"] = ("【重新生成】\n- 上次未通过只读、参数、语法或返回列核验。"
+                                   "\n- 逐项核对这些约束，严格按输入结构重新生成。")
         raise AssertionError("Cypher compilation did not complete")
 
     # 执行已通过验证的模型语句并检查返回结果。失败时交给咨询 Agent 的现有降级逻辑。

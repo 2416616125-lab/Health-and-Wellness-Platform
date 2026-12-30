@@ -1,21 +1,19 @@
 .workbench-page {
-  --ink: #20334a;
-  --muted: #4d6279;
-  --accent: #275785;
-  --accent-hover: #1d466d;
-  --accent-soft: #e4eef8;
-  --canvas: #f1f5f9;
-  --paper: #fcfdff;
-  --quiet: #eaf0f6;
-  --line: #d2deea;
-  --control-line: #7b8ea5;
-  --ring: #275785;
+  --ink: #203530;
+  --muted: #536b63;
+  --accent: #176759;
+  --accent-hover: #105246;
+  --accent-soft: #e6f1ed;
+  --canvas: #edf3ef;
+  --quiet: #f6f9f7;
+  --line: #dce7e1;
+  --control-line: #758c83;
   --radius: 4px;
-  --sidebar: #172d44;
-  --sidebar-text: #f0f5fc;
-  --sidebar-muted: #b5cadd;
-  --sidebar-active: #294961;
-  --sidebar-focus: #a8d7ee;
+  --sidebar: #163d35;
+  --sidebar-text: #f0f7f3;
+  --sidebar-muted: #b7d2c8;
+  --sidebar-active: #27584b;
+  --sidebar-focus: #a2d8c7;
   color: var(--ink);
   background: var(--canvas);
 }
@@ -105,7 +103,7 @@
 
 .workbench-logout { grid-area: logout; align-self: end; }
 .workbench-logout .button {
-  border-color: #64809c;
+  border-color: #779c90;
   background: transparent;
   color: var(--sidebar-text);
 }

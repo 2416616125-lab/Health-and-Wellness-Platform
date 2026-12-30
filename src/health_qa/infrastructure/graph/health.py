@@ -20,6 +20,7 @@ from health_qa.domain.health_graph import (
     DiseaseTreatment,
     DrugDiseases,
     DrugProducers,
+    ProducerDrugs,
     FoodDiseases,
     HealthEntityKind,
     HealthGraphLookupUnavailable,
@@ -188,6 +189,25 @@ RETURN drug,
        collect(DISTINCT CASE WHEN named_producer AND candidate THEN producer END) AS candidates
 """
 
+# 只核对两个名称。此查询不会生成疾病与症状的医学关联。
+RESOLVE_DISEASE_IN_SYMPTOM_PHRASE = """
+OPTIONAL MATCH (exact:Disease {name: $mention})
+WITH count(exact) AS exact_count WHERE exact_count = 0
+UNWIND range(1, size($mention) - 1) AS pos
+WITH substring($mention, 0, pos) AS disease_name, substring($mention, pos) AS symptom_name
+MATCH (d:Disease {name: disease_name})
+WHERE EXISTS {MATCH (:Symptom {name: symptom_name})}
+RETURN DISTINCT d.name AS disease LIMIT 2
+"""
+
+
+FIND_DRUGS_FOR_PRODUCERS = """
+MATCH (m:Drug)-[r:drugs_of]->(p:Producer)
+WHERE p.name IN $producers
+RETURN m.name AS drug, p.name AS producer, labels(p) AS producer_kinds, r.status AS producer_status
+"""
+
+
 FOOD_RELATIONS: dict[DietPreference, str] = {"suitable": "do_eat", "avoid": "no_eat"}
 
 
@@ -212,6 +232,7 @@ LEGACY_QUERIES = {
     "treatment": FIND_TREATMENT,
     "departments": FIND_DEPARTMENTS,
     "producers": FIND_PRODUCERS,
+    "drugs_for_producers": FIND_DRUGS_FOR_PRODUCERS,
 }
 
 
@@ -384,14 +405,34 @@ class Neo4jHealthGraphLookup:
             for record in self._query("producers", {"drugs": list(drugs)})
         }
 
+    def find_disease_in_symptom_phrase(self, mention: str) -> str | None:
+        rows = self._fixed_read(RESOLVE_DISEASE_IN_SYMPTOM_PHRASE, {"mention": mention})
+        return rows[0]["disease"] if len(rows) == 1 else None
+
+    def find_drugs_for_producers(self, producers: tuple[str, ...]) -> dict[str, ProducerDrugs]:
+        rows = self._query("drugs_for_producers", {"producers": list(producers)})
+        grouped: dict[str, tuple[set[str], set[str]]] = {}
+        for row in rows:
+            name, drug = row["producer"], (row["drug"] or "").strip()
+            if (name not in producers or name == "资料不足" or "Producer" not in row["producer_kinds"]
+                    or not drug or drug == name):
+                continue
+            recorded, candidates = grouped.setdefault(name, (set(), set()))
+            (candidates if row["producer_status"] == "candidate" else recorded).add(drug)
+        return {name: ProducerDrugs(name, tuple(sorted(records)), tuple(sorted(candidates - records)))
+                for name, (records, candidates) in grouped.items()}
+
     # 在配置的数据库中执行带参数的只读 Cypher，返回驱动记录列表；故障转成查询不可用异常。
     def _query(self, task: str, parameters: dict[str, str | int | list[str]]) -> Sequence[Mapping[str, Any]]:
         if self.generated_read is not None:
             return self.generated_read(task, parameters)
+        return self._fixed_read(LEGACY_QUERIES[task], parameters)
+
+    def _fixed_read(self, statement: str, parameters: dict) -> Sequence[Mapping[str, Any]]:
         # 咨询统一走 Neo4j 的读路由。驱动异常转成上层统一识别的查询异常。
         try:
             records, _, _ = self.driver.execute_query(
-                Query(LEGACY_QUERIES[task], timeout=3),
+                Query(statement, timeout=3),
                 parameters_=parameters,
                 database_=self.database,
                 routing_="r",

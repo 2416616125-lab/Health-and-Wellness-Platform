@@ -109,3 +109,46 @@ def combine_related_producers(related: GraphEvidence, producers: QuestionAnswer)
     summary = f"现有资料记录了「{related.entity}」与 {related.total or count} 项药品的关联{limit}。具体用药请由医生或药师评估。[{related.id}]"
     return replace(producers, answer=f"{summary}\n\n{producers.answer}", origin="graph",
                    graph_sources=[related, *(producers.graph_sources or ())])
+
+
+def answer_other_producer_drugs(
+    sources: list[GraphEvidence], excluded: set[str], lookup: HealthGraphLookup | None,
+) -> QuestionAnswer:
+    # Exclude the observed seed list. Preserve uncertainty on either edge of the path.
+    confirmed = {v for r in sources if r.producer_status == "recorded" for v in r.values}
+    names = tuple(dict.fromkeys(v for r in sources for v in r.values))
+    try:
+        if lookup is None:
+            raise HealthGraphLookupUnavailable
+        groups = lookup.find_drugs_for_producers(names)
+    except HealthGraphLookupUnavailable:
+        return QuestionAnswer("service_unavailable", "厂商的其他药品资料暂时无法查询。", degraded=True)
+    evidence, paragraphs, missing = [], [], []
+    for name in names:
+        group = groups.get(name)
+        if not group or group.producer != name:
+            missing.append(name)
+            continue
+        recorded = set(group.drugs) - excluded
+        candidate = set(group.candidate_drugs) - excluded - recorded
+        if name not in confirmed:
+            candidate.update(recorded)
+            recorded.clear()
+        if not recorded and not candidate:
+            missing.append(name)
+        for values, unconfirmed in ((recorded, False), (candidate, True)):
+            if not values:
+                continue
+            citation = f"G{len(evidence) + 1}"
+            note = "关联涉及厂商候选简称，具体生产企业请凭产品包装或批准文号核对。" if unconfirmed else None
+            items = tuple(sorted(values))
+            evidence.append(GraphEvidence(citation, name, "drugs_of (反查)", items, len(items), note,
+                                          "candidate" if unconfirmed else "recorded"))
+            label = "按候选简称查到的其他关联药品" if unconfirmed else "另有关联药品"
+            paragraphs.append(f"「{name}」{label}包括{'、'.join(items[:4])}{'等' if len(items) > 4 else ''}。[{citation}]")
+    if missing:
+        paragraphs.append(f"未查到「{'、'.join(missing)}」与其他药品的关联记录。")
+    if any(r.producer_status == "candidate" for r in evidence):
+        paragraphs.append("涉及候选简称的记录仍需核对具体产品的生产企业。")
+    return QuestionAnswer("ok" if evidence else "insufficient_information", "\n".join(paragraphs),
+                          origin="graph", graph_sources=evidence or None)

@@ -111,6 +111,13 @@ class DrugProducers:
     candidate_producers: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class ProducerDrugs:
+    producer: str
+    drugs: tuple[str, ...]
+    candidate_drugs: tuple[str, ...]
+
+
 class HealthGraphLookup(Protocol):
     # 约定返回与精确名称匹配的所有实体类型。无命中时为空元组。
     def find_entity_types(self, name: str) -> tuple[str, ...]: ...
@@ -174,6 +181,11 @@ class HealthGraphLookup(Protocol):
 
     # 约定批量查询厂商，返回按药名索引的查询记录。
     def find_producers_for_drugs(self, drugs: tuple[str, ...]) -> dict[str, DrugProducers]: ...
+
+
+    def find_disease_in_symptom_phrase(self, mention: str) -> str | None: ...
+
+    def find_drugs_for_producers(self, producers: tuple[str, ...]) -> dict[str, ProducerDrugs]: ...
 
 
 class HealthGraphLookupUnavailable(RuntimeError):

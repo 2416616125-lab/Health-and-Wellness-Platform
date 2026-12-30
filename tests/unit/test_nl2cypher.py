@@ -87,6 +87,20 @@ class NL2CypherTest(unittest.TestCase):
             validate_cypher(PRODUCERS.replace("r.status AS producer_status", "null AS producer_status"),
                             TASKS["producers"], {"drugs": ["示例药"]})
 
+    def test_reverse_producer_lookup_is_bound_to_observed_producers_and_preserves_edge_status(self):
+        statement = PRODUCERS.replace("Producer|ProducerDataStatus", "Producer").replace("m.name IN $drugs", "p.name IN $producers")
+        self.model.return_value = json.dumps({"cypher": statement})
+        cols = TASKS["drugs_for_producers"].columns.split()
+        def row(drug, status):
+            return dict(zip(cols, (drug, "厂甲", ["Producer"], status)))
+        summary = SimpleNamespace(query_type="r")
+        self.driver.execute_query.side_effect = [
+            ([], summary, cols), ([row("药甲", None), row("药甲", "candidate"), row("药乙", "candidate")], summary, cols),
+        ]
+        result = self.graph.find_drugs_for_producers(("厂甲",))["厂甲"]
+        self.assertEqual((result.drugs, result.candidate_drugs), (("药甲",), ("药乙",)))
+        self.assertEqual(self.driver.execute_query.call_args.kwargs["parameters_"], {"producers": ["厂甲"]})
+
     def test_multi_symptom_query_cannot_limit_the_intersection_input(self):
         query = (
             "MATCH (d:Disease)-[:has_symptom]->(s:Symptom) WHERE s.name IN $symptoms "
